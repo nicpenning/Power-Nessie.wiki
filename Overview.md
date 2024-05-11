@@ -37,7 +37,8 @@ Option 10. (Hidden) Deletes the oldest scan found in the scan history. However, 
 
 ## Requirements
 1. Get Nessus API Keys [Nessus Documentation](https://docs.tenable.com/nessus/Content/GenerateAnAPIKey.htm).
-2. Clone this project to the directory of your choosing: `git clone https://github.com/nicpenning/Power-Nessie.git`
+2. Download the latest release from [here](https://github.com/nicpenning/Power-Nessie/releases/latest) and extract to a directory of your choosing.
+- Alternatively, to use the latest branch, clone this project to the directory of your choosing: `git clone https://github.com/nicpenning/Power-Nessie.git`
 3. Setup Elasticsearch : Step by step instruction 👉🏻 Option 0 above!
 4. Run the Invoke-Power-Nessie.ps1 script supplying required variables for your use case and using the guided options.
 5. Watch the Nessus files get downloaded and then ingested into Elasticsearch - Resolve any issues along the way / Ask questions [here](https://github.com/nicpenning/Power-Nessie/discussions).

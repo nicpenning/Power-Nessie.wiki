@@ -18,9 +18,9 @@ move in the Nessus Web UI. Not configuring the Nessus_Archive_Folder_Name is ide
 
 Option 2. Parses a single Nessus XML report and imports it into Elasticsearch using the _bulk API.
 
-Option 3. Parses multiple Nessus files from a provided directory. 
+Option 3. Parses multiple Nessus files from a provided directory and imports all of them into Elasticsearch using the _bulk API. 
 
-Option 4. Automatically checks for any unprocessed .nessus files and ingest them into Elastic.
+Option 4. Automatically checks for any unprocessed .nessus files and ingest them into Elasticsearch.
 1. Downloads .nessus files
 2. Moves Nessus scans from the source folder to the destination folder in the Nessus Web UI (Only when Nessus_Archive_Folder_Name is configured)
 3. Ingests .nessus files

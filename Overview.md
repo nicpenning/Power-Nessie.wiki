@@ -1,6 +1,6 @@
 This is a high-level overview of what you can do with this project.
 
-```PowerShell
+```
 .\Invoke-Power-Nessie.ps1
 
 PowerShell version 7 detected, great!

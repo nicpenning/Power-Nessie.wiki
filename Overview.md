@@ -1,4 +1,4 @@
-This is a high-level overview of what you can do with this project.
+This is a high-level overview of what you can do with this project. [Click here to go Back to Home](https://github.com/nicpenning/Power-Nessie/wiki)
 
 ```
 .\Invoke-Power-Nessie.ps1

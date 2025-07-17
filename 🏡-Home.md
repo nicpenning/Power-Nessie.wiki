@@ -2,8 +2,7 @@
 
 ***
 
-### 🏡 Home
-Welcome to the Power-Nessie documentation!
+👋🏻 Welcome to the Power-Nessie documentation!
 
 * Go here to check out the overview for this project: [Overview](https://github.com/nicpenning/Power-Nessie/wiki/Overview)
 

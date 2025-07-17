@@ -28,7 +28,7 @@ Version 1.5.0
 Enter your choice:
 
 ```
-## Options
+## 📃 Options
 **0. Setup Elasticsearch and Kibana.**
 
 Configures an Elastic stack to properly ingest and visualize the Nessus scan data before ingestion.
@@ -85,7 +85,7 @@ Deletes all scan files that end in `.processed`.
 
 Exits the script.
 
-## Requirements
+## 🛠️ Requirements
 1. Get Nessus API Keys [Nessus Documentation](https://docs.tenable.com/nessus/Content/GenerateAnAPIKey.htm).
 2. Download the latest release from [here](https://github.com/nicpenning/Power-Nessie/releases/latest) and extract to a directory of your choosing.
 - Alternatively, to use the latest branch, clone this project to the directory of your choosing: 

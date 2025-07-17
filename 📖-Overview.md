@@ -24,7 +24,6 @@ Q. Quit
 
 Version 1.5.0
 Enter your choice:
-
 ```
 ## 📃 Options
 **0. Setup Elasticsearch and Kibana.**

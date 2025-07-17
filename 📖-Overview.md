@@ -1,4 +1,4 @@
-🔗 [Home](https://github.com/nicpenning/Power-Nessie/wiki) | [Overview](https://github.com/nicpenning/Power-Nessie/wiki/%F0%9F%93%96-Overview)
+🔗 [Home](https://github.com/nicpenning/Power-Nessie/wiki/%F0%9F%8F%A1-Home) | [Overview](https://github.com/nicpenning/Power-Nessie/wiki/%F0%9F%93%96-Overview)
 
 ***
 

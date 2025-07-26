@@ -52,6 +52,42 @@ Configures an Elastic stack to properly ingest and visualize the Nessus scan dat
 4. Import Saved Objects (Dashboards, Data Views, etc.)
 5. Create Elasticsearch API Key for Nessus data ingest
 
+<details>
+  <summary>Expand for More Details</summary>
+
+Currently, this project requires that you have an Elastic Stack (Elasticsearch & Kibana) setup to analyze Nessus scan data. If you don't have an Elastic Stack setup, you can start here: [Download Elastic](https://www.elastic.co/downloads/elasticsearch).
+
+This option allows these variables:
+
+```
+-Elasticsearch_URL
+-Kibana_URL
+```
+
+These are the defaults:
+```
+Elasticsearch_URL = "https://127.0.0.1:9200"
+Kibana_URL = "https://127.0.0.1:9200"
+```
+
+📝 Use Case: To setup the Elasticsearch API key, index templates, and ingest pipelines to a cluster running at my-elastic-instance.local could require these parameters:
+
+`.\Invoke-PowerNessie -Elasticsearch_URL "https://my-elastic-instance.local:9200" -Kibana_URL "https://my-elastic-instance.local:5601"`
+
+Alternatively, you can use a config file with the following text that will have the same effect and not need to pass the variables inline:
+
+```JSON
+{
+    "Elasticsearch_URL" : "https://my-elastic-instance.local:9200",
+    "Kibana_URL" : "https://my-elastic-instance.local:5601",
+}
+```
+
+
+
+</details>
+
+
 **1. Export Nessus Files.**
 
 Downloads scans from the Nessus `My Scans` folder (or custom folder if configured via the script) and move them to a different folder of your choosing for archival purposes.

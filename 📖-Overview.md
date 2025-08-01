@@ -43,6 +43,8 @@ Version 1.5.0
 Enter your choice:
 ```
 
+⚙️This script uses inline variables or a config file. See [Configuration-Priority](https://github.com/nicpenning/Power-Nessie/blob/main/documentation/Configuration-Priority.md) for more details.
+
 **0. Setup Elasticsearch and Kibana.**
 
 Configures an Elastic stack to properly ingest and visualize the Nessus scan data before ingestion.

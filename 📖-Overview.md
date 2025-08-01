@@ -72,11 +72,13 @@ Elasticsearch_URL = "https://127.0.0.1:9200"
 Kibana_URL = "https://127.0.0.1:9200"
 ```
 
-📝 Use Case: To setup the Elasticsearch API key, index templates, and ingest pipelines to a cluster running at my-elastic-instance.local could require these parameters:
+📝 Use Case: To configure the Elasticsearch API key, ingest pipelines, index templates, and saved objects (such as Dashboards and Data Views) for a cluster hosted at my-elastic-instance.local, you may need to provide the following parameters:
 
-`.\Invoke-PowerNessie -Elasticsearch_URL "https://my-elastic-instance.local:9200" -Kibana_URL "https://my-elastic-instance.local:5601"`
+```PowerShell
+.\Invoke-PowerNessie -Elasticsearch_URL "https://my-elastic-instance.local:9200" -Kibana_URL "https://my-elastic-instance.local:5601"`
+```
 
-Alternatively, you can use a config file with the following text that will have the same effect and not need to pass the variables inline:
+Alternatively, you can use a configuration file with the following contents to achieve the same result without specifying the variables inline:
 
 ```JSON
 {

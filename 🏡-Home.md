@@ -1,6 +1,6 @@
 🔗 🏡Home | [📖Overview](https://github.com/nicpenning/Power-Nessie/wiki/%F0%9F%93%96-Overview)
 
-***
+---
 
 👋🏻 Welcome to the Power-Nessie documentation!
 

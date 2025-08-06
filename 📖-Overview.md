@@ -1,6 +1,6 @@
 🔗 [🏡Home](https://github.com/nicpenning/Power-Nessie/wiki/%F0%9F%8F%A1-Home) | 📖Overview
 
-***
+---
 
 # 💫 This is a high-level overview of what you can do with this project.
 

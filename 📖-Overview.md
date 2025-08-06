@@ -45,7 +45,7 @@ Enter your choice:
 
 ⚙️This script uses inline variables or a config file. See [Configuration-Priority](https://github.com/nicpenning/Power-Nessie/blob/main/documentation/Configuration-Priority.md) for more details.
 
-### **0. Setup Elasticsearch and Kibana.**
+### 0️⃣ **Setup Elasticsearch and Kibana.**
 
 Configures your Elastic stack (Elasticsearch & Kibana) to properly ingest and visualize Nessus scan data prior to importing scans. This is a critical first step to ensure your vulnerability data is ready for analysis and reporting.
 
@@ -105,7 +105,7 @@ Use Option 0 to prepare your Elastic environment for Nessus vulnerability data i
 
 ---
 
-### **1. Export Nessus Files.**
+### 1️⃣ **Export Nessus Files.**
 
 Automates the extraction of Nessus scan files from your Nessus scanner and moves them to a local directory for further processing or archival. Optionally, the exported scans can be moved to an archive folder within Nessus.
 
@@ -190,7 +190,7 @@ You can also use a JSON configuration file to set all the variables at once:
 ```json
 {
     "Nessus_URL": "https://scanner1.local:8834",
-    "Nessus_File_Download_Location": "D:\NessusExports",
+    "Nessus_File_Download_Location": "D:\\NessusExports",
     "Nessus_Access_Key": "<YourAccessKey>",
     "Nessus_Secret_Key": "<YourSecretKey>",
     "Nessus_Source_Folder_Name": "My Scans",
@@ -215,7 +215,7 @@ Use Option 1 to streamline Nessus scan exports for compliance, vulnerability man
 
 ---
 
-### **2. Ingest a Single Nessus File into Elasticsearch (Optional - Patch Summarization upon Completion)**
+### 2️⃣ **Ingest a Single Nessus File into Elasticsearch (Optional - Patch Summarization upon Completion)**
 
 Imports a single Nessus `.nessus` XML file into your Elasticsearch cluster, making vulnerability data immediately searchable and visualizable in Kibana. Optionally, you can enable Patch Summarization to compare scan results and highlight remediated vulnerabilities.
 
@@ -295,7 +295,7 @@ You can also use a JSON configuration file to set all the variables at once:
 **configuration.json**
 ```json
 {
-    "Nessus_XML_File": "C:\NessusExports\scan1.nessus",
+    "Nessus_XML_File": "C:\\NessusExports\\scan1.nessus",
     "Elasticsearch_URL": "https://my-elastic-instance.local:9200",
     "Elasticsearch_Index_Name": "logs-nessus.vulnerability",
     "Elasticsearch_Api_Key": "<YourApiKey>",

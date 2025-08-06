@@ -57,9 +57,6 @@ Configures your Elastic stack (Elasticsearch & Kibana) to properly ingest and vi
 - **Imports saved objects:** dashboards, data views, and other visualizations into Kibana
 - **Creates an Elasticsearch API key** for secure Nessus data ingestion
 
-<details>
-  <summary>Expand for more Details</summary>
-
 #### Variables Available for Option 0
 
 | Variable Name        | Default Value                    | Description                                                         |
@@ -67,15 +64,11 @@ Configures your Elastic stack (Elasticsearch & Kibana) to properly ingest and vi
 | **Elasticsearch_URL**| `"https://127.0.0.1:9200"`       | URL for your Elasticsearch instance                                 |
 | **Kibana_URL**       | `"https://127.0.0.1:5601"`       | URL for your Kibana instance                                        |
 
----
-
 #### Default Values Example
 
 ```powershell
 .\Invoke-PowerNessie.ps1 -Elasticsearch_URL "https://127.0.0.1:9200" -Kibana_URL "https://127.0.0.1:5601"
 ```
-
----
 
 #### 📝 Use Case
 
@@ -105,11 +98,7 @@ Then run:
 - The Elasticsearch API key generated here is used for secure data ingestion in subsequent steps.
 - Supports both direct argument passing and configuration via JSON file.
 
----
-
 Use Option 0 to prepare your Elastic environment for Nessus vulnerability data ingestion and visualization. This step is required before importing any scans!
-
-</details>
 
 ---
 
@@ -128,9 +117,6 @@ Automates the extraction of Nessus scan files from your Nessus scanner and moves
 
 Note: The archive feature only works when the Nessus_Archive_Folder_Name (destination folder) variable or config file option is configured, otherwise, scans won't move in the Nessus Web UI. Not configuring the Nessus_Archive_Folder_Name is ideal for those that run re-occurring scans and are not constantly creating new scans.
 
-<details>
-  <summary>Expand for more Details</summary>
-
 #### Variables Available for Option 1
 
 | Variable Name                                   | Default Value                        | Description                                                                                                                  |
@@ -147,8 +133,6 @@ Note: The archive feature only works when the Nessus_Archive_Folder_Name (destin
 | **Nessus_Export_All_Scan_History**              | `$null`                              | Set to `"true"` to export all scan history, not just the latest scan.                                                        |
 | **Configuration_File_Path**                     | `$null`                              | Optional path to a JSON configuration file to load all variables.                                                            |
 
----
-
 #### Default Values Example
 
 ```powershell
@@ -159,8 +143,6 @@ Note: The archive feature only works when the Nessus_Archive_Folder_Name (destin
   -Nessus_Secret_Key "<YourSecretKey>" `
   -Nessus_Source_Folder_Name "My Scans"
 ```
-
----
 
 #### 📝 Use Case
 
@@ -176,8 +158,6 @@ Note: The archive feature only works when the Nessus_Archive_Folder_Name (destin
   -Nessus_Export_Custom_Extended_File_Name_Attribute "_scanner1"
 ```
 
----
-
 **Export only today's scans and move them to an archive folder in Nessus after export:**
 
 ```powershell
@@ -191,8 +171,6 @@ Note: The archive feature only works when the Nessus_Archive_Folder_Name (destin
   -Nessus_Export_Scans_From_Today "true"
 ```
 
----
-
 **Export scans for a specific date:**
 
 ```powershell
@@ -201,8 +179,6 @@ Note: The archive feature only works when the Nessus_Archive_Folder_Name (destin
   -Nessus_Access_Key "<YourAccessKey>" `
   -Nessus_Secret_Key "<YourSecretKey>"
 ```
-
----
 
 #### Using a Configuration File
 
@@ -227,21 +203,13 @@ Run the script:
 .\Invoke-PowerNessie.ps1 -Configuration_File_Path "configuration.json"
 ```
 
----
-
-**Expand for More Details**
-
 - You must provide valid Nessus API keys for authentication.
 - Exported files use a timestamp and scan name for easy identification.
 - If an archive folder is specified, exported scans are moved in the Nessus UI for better organization.
 - Supports batch export of all scan history or targeted exports by date.
 - Designed for integration with later ingest and automation steps in the Elastic stack workflow.
 
----
-
 Use Option 1 to streamline Nessus scan exports for compliance, vulnerability management, or integration with automated ingest pipelines.
-
-</details>
 
 ---
 

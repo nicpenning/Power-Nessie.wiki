@@ -2,7 +2,7 @@
 
 ---
 
-# 💫 This is a high-level overview of what you can do with this project.
+# 💫 This is an overview of what you can do with this project along with more details and use cases for using Power-Nessie.
 
 ## 🛠️ Requirements
 1. Get Nessus API Keys [Nessus Documentation](https://docs.tenable.com/nessus/Content/GenerateAnAPIKey.htm).

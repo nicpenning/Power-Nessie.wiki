@@ -11,7 +11,7 @@
 ```PowerShell
 git clone https://github.com/nicpenning/Power-Nessie.git
 ```
-3. Setup Elasticsearch : Step by step instruction 👉🏻 Option 0 above!
+3. Setup Elasticsearch : Step by step instruction 👉🏻 [Option 0]()
 4. Run the Invoke-Power-Nessie.ps1 script supplying required variables for your use case and using the guided options.
 5. Watch the Nessus files get downloaded and then ingested into Elasticsearch - Resolve any issues along the way / Ask questions [here](https://github.com/nicpenning/Power-Nessie/discussions).
 

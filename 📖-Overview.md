@@ -663,20 +663,447 @@ Use Option 5 to reset your Power-Nessie ingestion state, allowing you to reproce
 
 ---
 
-**6. Compare scan data between scans and export results into Elasticsearch (Patch summarization).**
+### 6️⃣ **Compare Scan Data Between Scans and Export Results into Elasticsearch (Patch Summarization)**
 
-Compare scan data between scans and export results into Elasticsearch as a new patch summary data stream.
+Compares vulnerability data between two or more Nessus scans and exports the results into Elasticsearch. This option is designed for **Patch Summarization** — providing a clear summary of what vulnerabilities have been remediated, newly discovered, or changed between scan periods.
 
-**7. Export PDF or CSV Report from Kibana dashboard and optionally send via Email (Advanced Options - Copy POST URL).**
+#### What This Option Does
 
-Export a PDF (Dashboard) or CSV (Discover Search) with data from Kibana using the POST URLs.
+- **Compares Nessus scan data** using selected historical scan dates and look-back parameters.
+- **Summarizes changes in vulnerabilities** (new, remediated, persistent) between scans.
+- **Exports summarized results** into a dedicated summary index in Elasticsearch (e.g., `logs-nessus.vulnerability-summary`).
+- **Supports custom filtering** for scan names and types (include/exclude).
+- **Supports remote Elasticsearch ingest** for summary results.
 
-**8. Remove processed scans from local Nessus file download directory (May be used optionally with -Remove_Processed_Scans_By_Days).**
+#### Variables Available for Option 6
 
-Deletes all scan files that end in `.processed`.
+| Variable Name                                 | Default Value                                | Description                                                                                               |
+|-----------------------------------------------|----------------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| **Elasticsearch_URL**                         | `"https://127.0.0.1:9200"`                   | URL for your Elasticsearch instance.                                                                      |
+| **Elasticsearch_Index_Name**                  | `"logs-nessus.vulnerability"`                | Primary index for Nessus vulnerability data.                                                              |
+| **Elasticsearch_Api_Key**                     | `$null`                                      | Elasticsearch API key for authentication.                                                                 |
+| **Elasticsearch_Custom_Authentication_Header**| `"ApiKey"`                                   | Custom text for the Elasticsearch authentication header (e.g., `"Bearer"` for SearchGuard).               |
+| **Remote_Elasticsearch_URL**                  | `$null`                                      | Optional: URL for remote Elasticsearch cluster to send summary results.                                   |
+| **Remote_Elasticsearch_Index_Name**           | `"logs-nessus.vulnerability-summary"`         | Optional: Index name for remote cluster summary results.                                                  |
+| **Remote_Elasticsearch_Api_Key**              | `$null`                                      | Optional: API key for remote cluster summary ingest.                                                      |
+| **Remote_Elasticsearch_Custom_Authentication_Header** | `"ApiKey"`                          | Custom text for remote Elasticsearch authentication header.                                               |
+| **Nessus_Base_Comparison_Scan_Date**          | (none)                                       | Date(s) for base scan(s) to compare against, e.g., `@("3/5/2024","3/6/2024")`.                           |
+| **Look_Back_Time_In_Days**                    | `7`                                          | Number of days to look back for comparison.                                                               |
+| **Look_Back_Iterations**                      | `3`                                          | Number of iterations to look back for hosts not found in first lookback.                                  |
+| **Elasticsearch_Scan_Filter**                 | `$null`                                      | Array of scan names to include/exclude in Patch Summarization.                                            |
+| **Elasticsearch_Scan_Filter_Type**            | `"include"`                                  | Set to `"include"` or `"exclude"` for scan filtering.                                                     |
+| **Configuration_File_Path**                   | `$null`                                      | Optional path to a JSON configuration file.                                                               |
 
-10. (Hidden) Deletes the oldest scan found in the scan history. However, this is only supported with those that have Nessus Manager which is no longer available to purchase. This has not been tested but lives here for those that do have the APIs available and also for the hope that this API endpoint will be made available again to all Nessus users.
+#### Default Values Example
 
-**Q. Quit**
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Elasticsearch_URL "https://127.0.0.1:9200" `
+  -Elasticsearch_Index_Name "logs-nessus.vulnerability" `
+  -Elasticsearch_Api_Key "<YourApiKey>" `
+  -Nessus_Base_Comparison_Scan_Date "03/15/2024" `
+  -Look_Back_Time_In_Days 7
+```
 
-Exits the script.
+#### 📝 Use Cases
+
+**Compare two scans 7 days apart, summarizing patch activity:**
+
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Elasticsearch_URL "https://my-elastic-instance.local:9200" `
+  -Elasticsearch_Index_Name "logs-nessus.vulnerability" `
+  -Elasticsearch_Api_Key "<YourApiKey>" `
+  -Nessus_Base_Comparison_Scan_Date "03/15/2024" `
+  -Look_Back_Time_In_Days 7
+```
+
+**Compare multiple scans and filter to specific scan names:**
+
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Nessus_Base_Comparison_Scan_Date @("03/01/2024","03/15/2024") `
+  -Elasticsearch_Scan_Filter @("scan1", "scan2") `
+  -Elasticsearch_Scan_Filter_Type "include"
+```
+
+**Export summary results to a remote Elasticsearch cluster and index:**
+
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Nessus_Base_Comparison_Scan_Date "03/15/2024" `
+  -Remote_Elasticsearch_URL "https://remote-es.company.com:9200" `
+  -Remote_Elasticsearch_Index_Name "logs-nessus.vulnerability-summary" `
+  -Remote_Elasticsearch_Api_Key "<RemoteApiKey>"
+```
+
+---
+
+#### Using a Configuration File
+
+You can also use a JSON configuration file to set all the variables at once:
+
+**configuration.json**
+```json
+{
+    "Elasticsearch_URL": "https://my-elastic-instance.local:9200",
+    "Elasticsearch_Index_Name": "logs-nessus.vulnerability",
+    "Elasticsearch_Api_Key": "<YourApiKey>",
+    "Nessus_Base_Comparison_Scan_Date": ["03/15/2024"],
+    "Look_Back_Time_In_Days": 7,
+    "Elasticsearch_Scan_Filter": ["scan1", "scan2"],
+    "Elasticsearch_Scan_Filter_Type": "include",
+    "Remote_Elasticsearch_URL": "https://remote-es.company.com:9200",
+    "Remote_Elasticsearch_Index_Name": "logs-nessus.vulnerability-summary",
+    "Remote_Elasticsearch_Api_Key": "<RemoteApiKey>"
+}
+```
+
+Run the script:
+
+```powershell
+.\Invoke-PowerNessie.ps1 -Configuration_File_Path "configuration.json"
+```
+
+- Patch Summarization provides actionable reporting on vulnerability status changes between scans.
+- Exported summary results are stored in a separate index for easy tracking and lifecycle management.
+- Supports both local and remote Elasticsearch clusters for summary ingest.
+- Filtering and look-back controls help tailor comparison for your environment.
+
+**Differences from Other Options:**
+
+- **Does not export or ingest Nessus files directly.**
+- **Operates on existing scan data already in Elasticsearch.**
+- **Designed specifically for summarizing and reporting scan data changes.**
+
+Use Option 6 to generate and export patch summary reports—tracking vulnerability remediation and changes between Nessus scan cycles.
+
+---
+
+### 7️⃣ **Export PDF or CSV Report from Kibana Dashboard and Optionally Send via Email (Advanced Options - Copy POST URL)**
+
+Automates the export of PDF or CSV reports from your Kibana dashboards, allowing you to generate and distribute visualizations of vulnerability data. Optionally, you can send these reports as email attachments using SMTP via PowerShell.
+
+#### What This Option Does
+
+- **Exports a PDF or CSV report** from a specified Kibana dashboard using a POST URL (obtained from Kibana's "Share" > "PDF/CSV Reports" > "Advanced options").
+- **Downloads the report** to a local directory.
+- **Optionally sends the exported report via email** using provided SMTP settings and email addresses.
+- **Supports custom authentication headers** for Kibana API integration.
+
+#### Variables Available for Option 7
+
+| Variable Name                        | Default Value                        | Description                                                                                  |
+|--------------------------------------|--------------------------------------|----------------------------------------------------------------------------------------------|
+| **Kibana_URL**                       | `"https://127.0.0.1:5601"`           | URL for your Kibana instance.                                                                |
+| **Kibana_Export_PDF_URL**            | `$null`                              | POST URL to export PDF report from Kibana dashboard (Copy from Kibana Advanced options).     |
+| **Kibana_Export_CSV_URL**            | `$null`                              | POST URL to export CSV report from Kibana dashboard.                                         |
+| **Kibana_Custom_Authentication_Header** | `"ApiKey"`                        | Custom text for Kibana authentication header (e.g., `"Bearer"` for SearchGuard).             |
+| **Email_From**                       | `$null`                              | Sender email address.                                                                        |
+| **Email_To**                         | `$null`                              | Recipient email addresses (comma-separated or array).                                        |
+| **Email_CC**                         | `$null`                              | CC email addresses (optional).                                                               |
+| **Email_SMTP_Server**                | `$null`                              | SMTP server address for sending emails.                                                      |
+| **Email_Subject**                    | `"Vulnerability Report for <date>"`  | Subject line for the email (default includes current date).                                  |
+| **Email_Body**                       | `"Attached is the vulnerability report for <date>."` | Email body text.                                   |
+| **Configuration_File_Path**          | `$null`                              | Optional path to a JSON configuration file.                                                  |
+
+#### Default Values Example
+
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Kibana_URL "https://127.0.0.1:5601" `
+  -Kibana_Export_PDF_URL "<Kibana POST PDF URL>" `
+  -Email_From "soc@company.com" `
+  -Email_To "security@company.com" `
+  -Email_SMTP_Server "smtp.company.com"
+```
+
+#### 📝 Use Cases
+
+**Export a PDF report from a Kibana dashboard and email it to the SOC team:**
+
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Kibana_URL "https://my-elastic-instance.local:5601" `
+  -Kibana_Export_PDF_URL "https://my-elastic-instance.local:5601/api/reporting/generate/printablePdf?..." `
+  -Email_From "soc@company.com" `
+  -Email_To "security@company.com" `
+  -Email_Subject "Monthly Vulnerability Report" `
+  -Email_Body "Please find the attached report for this month's vulnerabilities." `
+  -Email_SMTP_Server "smtp.company.com"
+```
+
+**Export a CSV report and send to multiple recipients with CC:**
+
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Kibana_Export_CSV_URL "https://my-elastic-instance.local:5601/api/reporting/generate/csv?..." `
+  -Email_From "soc@company.com" `
+  -Email_To "security@company.com,admin@company.com" `
+  -Email_CC "teamlead@company.com" `
+  -Email_SMTP_Server "smtp.company.com"
+```
+
+#### Using a Configuration File
+
+You can also use a JSON configuration file to set all the variables at once:
+
+**configuration.json**
+```json
+{
+    "Kibana_URL": "https://my-elastic-instance.local:5601",
+    "Kibana_Export_PDF_URL": "https://my-elastic-instance.local:5601/api/reporting/generate/printablePdf?...",
+    "Email_From": "soc@company.com",
+    "Email_To": ["security@company.com", "admin@company.com"],
+    "Email_CC": ["teamlead@company.com"],
+    "Email_Subject": "Monthly Vulnerability Report",
+    "Email_Body": "Please find the attached report.",
+    "Email_SMTP_Server": "smtp.company.com"
+}
+```
+
+Run the script:
+
+```powershell
+.\Invoke-PowerNessie.ps1 -Configuration_File_Path "configuration.json"
+```
+
+- The POST URL for PDF or CSV export is obtained from Kibana ("Share" > "PDF/CSV Reports" > "Advanced options" > Copy POST URL).
+- Supports custom authentication headers for enhanced security.
+- Email distribution is optional but ideal for automated reporting to security teams or management.
+- Multiple recipients and CC supported via comma-separated values or arrays.
+- Supports both direct CLI argument passing and configuration via JSON file.
+
+**Differences from Other Options:**
+
+- **Does not export or ingest Nessus scan files.**
+- **Operates on data already visualized in Kibana.**
+- **Focuses on report generation and automated email distribution.**
+
+Use Option 7 to automate
+
+---
+
+### 8️⃣ **Remove Processed Scans from Local Nessus File Download Directory (May Be Used Optionally with -Remove_Processed_Scans_By_Days)**
+
+Automates the cleanup of processed Nessus scan files from your local download directory by removing files that have been marked as ingested (with a `.processed` extension). This helps manage disk space and maintain an organized file structure, especially in environments with frequent scan imports.
+
+#### What This Option Does
+
+- **Scans the specified local Nessus file download directory** for files with the `.processed` extension.
+- **Removes processed scan files** according to your criteria:
+  - If `-Remove_Processed_Scans_By_Days` is set to `0`, removes all `.processed` files.
+  - If set to `1`, keeps only the last day’s `.processed` files and removes older ones.
+  - If set to a higher number, retains `.processed` files from the last N days and removes older files.
+- **Helps automate disk cleanup** for continuous Nessus scan ingestion workflows.
+
+#### Variables Available for Option 8
+
+| Variable Name                         | Default Value           | Description                                                  |
+|---------------------------------------|-------------------------|--------------------------------------------------------------|
+| **Nessus_File_Download_Location**     | `"Nessus_Exports"`      | Directory containing Nessus files and processed scans.        |
+| **Remove_Processed_Scans_By_Days**    | `$null`                 | Controls age-based deletion: `0` = remove all, `1` = keep last day, `N` = last N days. |
+| **Configuration_File_Path**           | `$null`                 | Optional path to a JSON configuration file.                  |
+
+#### Default Values Example
+
+**Remove all processed scans:**
+```powershell
+.\Invoke-PowerNessie.ps1 -Option_Selected 8 -Remove_Processed_Scans_By_Days 0
+```
+
+**Keep only the last day’s processed scans:**
+```powershell
+.\Invoke-PowerNessie.ps1 -Option_Selected 8 -Remove_Processed_Scans_By_Days 1
+```
+
+**Keep the last 7 days of processed scans:**
+```powershell
+.\Invoke-PowerNessie.ps1 -Option_Selected 8 -Remove_Processed_Scans_By_Days 7
+```
+
+#### 📝 Use Case
+
+**Clean up all processed scans after a batch ingest:**
+```powershell
+.\Invoke-PowerNessie.ps1 -Option_Selected 8 -Nessus_File_Download_Location "D:\NessusExports" -Remove_Processed_Scans_By_Days 0
+```
+
+**Using a configuration file:**
+
+You can also use a JSON configuration file to set all the variables at once:
+
+**configuration.json**
+```json
+{
+    "Nessus_File_Download_Location": "D:\\NessusExports",
+    "Remove_Processed_Scans_By_Days": 1
+}
+```
+
+Run the script:
+
+```powershell
+.\Invoke-PowerNessie.ps1 -Option_Selected 8 -Configuration_File_Path "configuration.json"
+```
+
+- Ensures your Nessus file directory doesn’t get cluttered with old processed scans.
+- Especially useful for long-running systems or automated scheduled Nessus scan imports.
+- Supports both direct CLI argument passing and configuration via JSON file.
+
+**Differences from Other Options:**
+
+- **Does not export, ingest, or summarize scan data.**
+- **Operates only on local file system to manage processed scan files.**
+- **Focuses on disk management and cleanup.**
+
+Use Option 8 to keep your Nessus scan directory organized and prevent excessive disk usage by removing old processed scans according to your retention requirements.
+
+---
+
+### 🔟 **Delete Oldest Scan from Scan History (Hidden / Only Works with Nessus Manager License)**
+
+Removes the oldest scan from the scan history for a specified scan name in your Nessus Manager environment. This option is intended for environments where scan retention or storage limits require periodic cleanup of historical scan data from the Nessus scanner directly.
+
+#### What This Option Does
+
+- **Identifies the oldest scan history entry** for the specified `Nessus_Scan_Name_To_Delete_Oldest_Scan`.
+- **Deletes the oldest scan** from scan history via the Nessus API (requires Nessus Manager license).
+- **Useful for environments with scan storage limits**, compliance retention policies, or routine scan rotation.
+
+#### Variables Available for Option 10
+
+| Variable Name                           | Default Value           | Description                                                                          |
+|-----------------------------------------|-------------------------|--------------------------------------------------------------------------------------|
+| **Nessus_URL**                          | `"https://127.0.0.1:8834"` | Nessus scanner API endpoint URL.                                                     |
+| **Nessus_Access_Key**                   | `$null`                 | Nessus API access key.                                                               |
+| **Nessus_Secret_Key**                   | `$null`                 | Nessus API secret key.                                                               |
+| **Nessus_Source_Folder_Name**           | `"My Scans"`            | Nessus folder containing the scan.                                                   |
+| **Nessus_Archive_Folder_Name**          | `$null`                 | Optional Nessus folder for archiving scans.                                          |
+| **Nessus_Scan_Name_To_Delete_Oldest_Scan** | `$null`              | Scan name from which to delete the oldest history entry (required for this option).   |
+| **Configuration_File_Path**             | `$null`                 | Optional path to a JSON configuration file.                                          |
+
+#### Default Values Example
+
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Option_Selected 10 `
+  -Nessus_URL "https://127.0.0.1:8834" `
+  -Nessus_Access_Key "<YourAccessKey>" `
+  -Nessus_Secret_Key "<YourSecretKey>" `
+  -Nessus_Source_Folder_Name "My Scans" `
+  -Nessus_Scan_Name_To_Delete_Oldest_Scan "Weekly Vulnerability Scan"
+```
+
+#### 📝 Use Case
+
+**Delete the oldest scan history entry for a recurring scan:**
+
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Option_Selected 10 `
+  -Nessus_Scan_Name_To_Delete_Oldest_Scan "Weekly Vulnerability Scan" `
+  -Nessus_Access_Key "<YourAccessKey>" `
+  -Nessus_Secret_Key "<YourSecretKey>"
+```
+
+**Using a configuration file:**
+
+You can also use a JSON configuration file to set all the variables at once:
+
+**configuration.json**
+```json
+{
+    "Nessus_URL": "https://scanner1.local:8834",
+    "Nessus_Access_Key": "<YourAccessKey>",
+    "Nessus_Secret_Key": "<YourSecretKey>",
+    "Nessus_Source_Folder_Name": "My Scans",
+    "Nessus_Scan_Name_To_Delete_Oldest_Scan": "Weekly Vulnerability Scan"
+}
+```
+
+Run the script:
+
+```powershell
+.\Invoke-PowerNessie.ps1 -Option_Selected 10 -Configuration_File_Path "configuration.json"
+```
+
+- Requires a valid Nessus Manager license (not available in Nessus Professional).
+- Useful for maintaining scan retention policies or freeing up scan storage.
+- Only deletes the oldest scan entry for the specified scan name, leaving newer scans intact.
+- Supports both direct CLI argument passing and configuration via JSON file.
+
+**Differences from Other Options:**
+
+- **Works only with Nessus Manager license.**
+- **Deletes scan history data, does not export, ingest, or summarize scan results.**
+- **Intended for scan management and retention—not vulnerability analysis.**
+
+Use Option 10 for automated scan retention management—keeping your Nessus environment clean and compliant by deleting the oldest scan history entries for recurring scans.
+
+---
+
+### 🚫 **Quit**
+
+Exits the Power-Nessie script interface.
+
+#### What This Option Does
+
+- **Ends the current session** and exits the PowerShell script.
+- No changes are made to scan data, files, or Elasticsearch.
+- Use when you are finished with your Power-Nessie workflow or wish to abort the current operation.
+
+---
+
+## 🎉 Conclusion & Workflow Guidance
+
+Power-Nessie provides a robust, modular toolkit for integrating Nessus vulnerability scans with the Elastic Stack using PowerShell. Each menu option is designed to support a specific part of your vulnerability management or compliance workflow — from initial environment setup, to scan export and ingest, to reporting and cleanup.
+
+### **Quick Reference: Workflow Steps**
+
+1. **Setup Elasticsearch & Kibana**  
+   Prepare your analysis environment (Option 0).
+
+2. **Export Nessus Files**  
+   Download scans from your Nessus scanner (Option 1).
+
+3. **Ingest Nessus Files**  
+   Import scan data into Elasticsearch, either individually (Option 2) or in bulk (Option 3).
+
+4. **Export & Ingest Combined**  
+   Automate full-cycle workflows (Option 4).
+
+5. **Manage Ingestion State**  
+   Purge processed hashes to reset ingestion (Option 5).
+
+6. **Patch Summarization**  
+   Compare scan cycles and summarize vulnerability changes (Option 6).
+
+7. **Report Generation & Delivery**  
+   Export PDF/CSV reports from Kibana and distribute via email (Option 7).
+
+8. **Cleanup Processed Scans**  
+   Remove old processed files to keep your environment tidy (Option 8).
+
+10. **Manage Scan Retention**  
+    Delete oldest scan history entries (Nessus Manager only, Option 10).
+
+Q. **Quit**  
+   End your session.
+
+---
+
+### **Best Practices**
+
+- **Start with Option 0** to ensure your Elastic Stack is ready.
+- **Export and ingest** scans regularly for up-to-date vulnerability analysis.
+- **Use configuration files** for repeatable, automated workflows.
+- **Leverage Patch Summarization and Reporting** for compliance tracking and management visibility.
+- **Clean up old files** and manage scan retention to keep your environment efficient.
+
+---
+
+Thank you for using **Power-Nessie** to bridge Nessus and the Elastic Stack for powerful, flexible vulnerability management and reporting.  
+If you have questions, suggestions, or encounter issues, please visit the [Power-Nessie GitHub repository](https://github.com/nicpenning/Power-Nessie) and join the community!
+
+Happy scanning! 🚀

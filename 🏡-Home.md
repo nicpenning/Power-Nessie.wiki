@@ -1,10 +1,6 @@
-🔗 🏡Home | [📖Overview](https://github.com/nicpenning/Power-Nessie/wiki/%F0%9F%93%96-Overview)
-
----
-
 👋🏻 Welcome to the Power-Nessie documentation!
 
-* Go here to check out the overview and details for this project: [📖Overview](https://github.com/nicpenning/Power-Nessie/wiki/%F0%9F%93%96-Overview)
+* Go here to check out the overview and details for this project: [📖Overview](../../documentation/Overview.md)
 
 * Use the discussions for any questions or feedback you may have: [Discussions](https://github.com/nicpenning/Power-Nessie/discussions)
 

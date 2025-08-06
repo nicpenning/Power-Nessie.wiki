@@ -2,7 +2,7 @@
 
 ***
 
-💫 This is a high-level overview of what you can do with this project.
+# 💫 This is a high-level overview of what you can do with this project.
 
 ## 🛠️ Requirements
 1. Get Nessus API Keys [Nessus Documentation](https://docs.tenable.com/nessus/Content/GenerateAnAPIKey.htm).
@@ -45,60 +45,205 @@ Enter your choice:
 
 ⚙️This script uses inline variables or a config file. See [Configuration-Priority](https://github.com/nicpenning/Power-Nessie/blob/main/documentation/Configuration-Priority.md) for more details.
 
-**0. Setup Elasticsearch and Kibana.**
+### **0. Setup Elasticsearch and Kibana.**
 
-Configures an Elastic stack to properly ingest and visualize the Nessus scan data before ingestion.
-1. Check for Elasticsearch URL, Kibana URL, and Elastic credentials
-2. Import Ingest Pipelines
-3. Import Index Template
-4. Import Saved Objects (Dashboards, Data Views, etc.)
-5. Create Elasticsearch API Key for Nessus data ingest
+Configures your Elastic stack (Elasticsearch & Kibana) to properly ingest and visualize Nessus scan data prior to importing scans. This is a critical first step to ensure your vulnerability data is ready for analysis and reporting.
+
+#### What This Option Does
+
+- **Checks for Elasticsearch and Kibana endpoints and credentials**
+- **Imports ingest pipelines** required for parsing Nessus scan data into Elasticsearch
+- **Imports index templates** to structure vulnerability data for efficient storage and retrieval
+- **Imports saved objects:** dashboards, data views, and other visualizations into Kibana
+- **Creates an Elasticsearch API key** for secure Nessus data ingestion
 
 <details>
-  <summary>Expand for More Details</summary>
+  <summary>Expand for more Details</summary>
 
-Currently, this project requires that you have an Elastic Stack (Elasticsearch & Kibana) setup to analyze Nessus scan data. If you don't have an Elastic Stack setup, you can start here: [Download Elastic](https://www.elastic.co/downloads/elasticsearch).
+#### Variables Available for Option 0
 
-This option allows these variables:
+| Variable Name        | Default Value                    | Description                                                         |
+|----------------------|----------------------------------|---------------------------------------------------------------------|
+| **Elasticsearch_URL**| `"https://127.0.0.1:9200"`       | URL for your Elasticsearch instance                                 |
+| **Kibana_URL**       | `"https://127.0.0.1:5601"`       | URL for your Kibana instance                                        |
 
-```
--Elasticsearch_URL
--Kibana_URL
-```
+---
 
-These are the defaults:
-```
-Elasticsearch_URL = "https://127.0.0.1:9200"
-Kibana_URL = "https://127.0.0.1:9200"
-```
+#### Default Values Example
 
-📝 Use Case: To configure the Elasticsearch API key, ingest pipelines, index templates, and saved objects (such as Dashboards and Data Views) for a cluster hosted at my-elastic-instance.local, you may need to provide the following parameters:
-
-```PowerShell
-.\Invoke-PowerNessie -Elasticsearch_URL "https://my-elastic-instance.local:9200" -Kibana_URL "https://my-elastic-instance.local:5601"`
+```powershell
+.\Invoke-PowerNessie.ps1 -Elasticsearch_URL "https://127.0.0.1:9200" -Kibana_URL "https://127.0.0.1:5601"
 ```
 
-Alternatively, you can use a configuration file with the following contents to achieve the same result without specifying the variables inline:
+---
 
-```JSON
+#### 📝 Use Case
+
+**Configure Elastic stack for a cluster hosted at `my-elastic-instance.local`:**
+
+```powershell
+.\Invoke-PowerNessie.ps1 -Elasticsearch_URL "https://my-elastic-instance.local:9200" -Kibana_URL "https://my-elastic-instance.local:5601"
+```
+
+**Alternatively, use a configuration file:**
+
+```json
 {
     "Elasticsearch_URL" : "https://my-elastic-instance.local:9200",
-    "Kibana_URL" : "https://my-elastic-instance.local:5601",
+    "Kibana_URL" : "https://my-elastic-instance.local:5601"
 }
 ```
 
+Then run:
 
+```powershell
+.\Invoke-PowerNessie.ps1 -Configuration_File_Path "configuration.json"
+```
+
+- You must have a running Elastic stack (Elasticsearch & Kibana). If you don’t have one, [download Elastic here](https://www.elastic.co/downloads/).
+- This step imports all necessary ingest pipelines, index templates, and saved Kibana objects so that Nessus scan files can be visualized and analyzed.
+- The Elasticsearch API key generated here is used for secure data ingestion in subsequent steps.
+- Supports both direct argument passing and configuration via JSON file.
+
+---
+
+Use Option 0 to prepare your Elastic environment for Nessus vulnerability data ingestion and visualization. This step is required before importing any scans!
 
 </details>
 
+---
 
-**1. Export Nessus Files.**
+### **1. Export Nessus Files.**
 
-Downloads scans from the Nessus `My Scans` folder (or custom folder if configured via the script) and move them to a different folder of your choosing for archival purposes.
-1. Downloads Nessus File(s)
-2. Moves scan(s) in the Nessus Web UI from the source folder (configurable) to the destination folder (configurable)
+Automates the extraction of Nessus scan files from your Nessus scanner and moves them to a local directory for further processing or archival. Optionally, the exported scans can be moved to an archive folder within Nessus.
+
+#### What This Option Does
+
+- Connects to your Nessus scanner via API using provided credentials.
+- Locates scans in the specified Nessus folder (default: "My Scans").
+- Downloads scan files (in `.nessus` format) to your chosen local directory.
+- Optionally moves scans to an archive folder within Nessus after export.
+- Supports exporting scans from today, a specific date, or all scan history.
+- Customizes scan file names for uniqueness (helpful for multi-scanner environments).
 
 Note: The archive feature only works when the Nessus_Archive_Folder_Name (destination folder) variable or config file option is configured, otherwise, scans won't move in the Nessus Web UI. Not configuring the Nessus_Archive_Folder_Name is ideal for those that run re-occurring scans and are not constantly creating new scans.
+
+<details>
+  <summary>Expand for more Details</summary>
+
+#### Variables Available for Option 1
+
+| Variable Name                                   | Default Value                        | Description                                                                                                                  |
+|-------------------------------------------------|--------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| **Nessus_URL**                                  | `"https://127.0.0.1:8834"`           | Nessus scanner API endpoint URL.                                                                                             |
+| **Nessus_File_Download_Location**               | `"Nessus_Exports"`                   | Local directory for saving exported Nessus files.                                                                            |
+| **Nessus_Access_Key**                           | `$null`                              | Nessus API access key.                                                                                                       |
+| **Nessus_Secret_Key**                           | `$null`                              | Nessus API secret key.                                                                                                       |
+| **Nessus_Source_Folder_Name**                   | `"My Scans"`                         | Nessus folder containing scans to export.                                                                                    |
+| **Nessus_Archive_Folder_Name**                  | `$null`                              | Nessus folder to move scans for archival after export. If not set, scans are not moved.                                      |
+| **Nessus_Export_Scans_From_Today**              | `$null`                              | Set to `"true"` to export only scans from today.                                                                             |
+| **Nessus_Export_Day**                           | `$null`                              | Specify a date (`MM/DD/YYYY`) to export scans from that day.                                                                 |
+| **Nessus_Export_Custom_Extended_File_Name_Attribute** | `$null`                        | String appended to exported filenames for uniqueness (e.g., `"_scanner1"`).                                                  |
+| **Nessus_Export_All_Scan_History**              | `$null`                              | Set to `"true"` to export all scan history, not just the latest scan.                                                        |
+| **Configuration_File_Path**                     | `$null`                              | Optional path to a JSON configuration file to load all variables.                                                            |
+
+---
+
+#### Default Values Example
+
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Nessus_URL "https://127.0.0.1:8834" `
+  -Nessus_File_Download_Location "Nessus_Exports" `
+  -Nessus_Access_Key "<YourAccessKey>" `
+  -Nessus_Secret_Key "<YourSecretKey>" `
+  -Nessus_Source_Folder_Name "My Scans"
+```
+
+---
+
+#### 📝 Use Case
+
+**Export all scans from the "My Scans" folder to a custom directory and append a scanner ID to each filename for a multi-scanner environment:**
+
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Nessus_URL "https://scanner1.local:8834" `
+  -Nessus_File_Download_Location "D:\NessusExports" `
+  -Nessus_Access_Key "<YourAccessKey>" `
+  -Nessus_Secret_Key "<YourSecretKey>" `
+  -Nessus_Source_Folder_Name "My Scans" `
+  -Nessus_Export_Custom_Extended_File_Name_Attribute "_scanner1"
+```
+
+---
+
+**Export only today's scans and move them to an archive folder in Nessus after export:**
+
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Nessus_URL "https://scanner2.company.com:8834" `
+  -Nessus_File_Download_Location "C:\NessusToday" `
+  -Nessus_Access_Key "<YourAccessKey>" `
+  -Nessus_Secret_Key "<YourSecretKey>" `
+  -Nessus_Source_Folder_Name "My Scans" `
+  -Nessus_Archive_Folder_Name "Archive-Ingested" `
+  -Nessus_Export_Scans_From_Today "true"
+```
+
+---
+
+**Export scans for a specific date:**
+
+```powershell
+.\Invoke-PowerNessie.ps1 `
+  -Nessus_Export_Day "11/07/2023" `
+  -Nessus_Access_Key "<YourAccessKey>" `
+  -Nessus_Secret_Key "<YourSecretKey>"
+```
+
+---
+
+#### Using a Configuration File
+
+You can also use a JSON configuration file to set all the variables at once:
+
+**configuration.json**
+```json
+{
+    "Nessus_URL": "https://scanner1.local:8834",
+    "Nessus_File_Download_Location": "D:\\NessusExports",
+    "Nessus_Access_Key": "<YourAccessKey>",
+    "Nessus_Secret_Key": "<YourSecretKey>",
+    "Nessus_Source_Folder_Name": "My Scans",
+    "Nessus_Archive_Folder_Name": "Archive-Ingested",
+    "Nessus_Export_Custom_Extended_File_Name_Attribute": "_scanner1"
+}
+```
+
+Run the script:
+
+```powershell
+.\Invoke-PowerNessie.ps1 -Configuration_File_Path "configuration.json"
+```
+
+---
+
+**Expand for More Details**
+
+- You must provide valid Nessus API keys for authentication.
+- Exported files use a timestamp and scan name for easy identification.
+- If an archive folder is specified, exported scans are moved in the Nessus UI for better organization.
+- Supports batch export of all scan history or targeted exports by date.
+- Designed for integration with later ingest and automation steps in the Elastic stack workflow.
+
+---
+
+Use Option 1 to streamline Nessus scan exports for compliance, vulnerability management, or integration with automated ingest pipelines.
+
+</details>
+
+---
 
 **2. Ingest a single Nessus file into Elasticsearch (Optional - Patch summarization upon completion).**
 

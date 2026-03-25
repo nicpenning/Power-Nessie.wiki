@@ -1,6 +1,6 @@
 👋🏻 Welcome to the Power-Nessie documentation!
 
-* Go here to check out the overview and details for this project: [📖Overview](../../documentation/Overview.md)
+* Go here to check out the overview and details for this project: [📖Overview](../../blob/main/documentation/Overview.md)
 
 * Use the discussions for any questions or feedback you may have: [Discussions](https://github.com/nicpenning/Power-Nessie/discussions)
 
